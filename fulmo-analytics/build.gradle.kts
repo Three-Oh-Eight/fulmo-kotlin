@@ -10,7 +10,7 @@ plugins {
 
 // JitPack passes -Pversion=<tag>; local builds fall back to the default.
 val publishVersion: String =
-    project.version.toString().takeUnless { it == Project.DEFAULT_VERSION } ?: "0.1.0"
+    project.version.toString().takeUnless { it == Project.DEFAULT_VERSION } ?: "0.1.1"
 
 android {
     namespace = "io.fulmo.analytics"

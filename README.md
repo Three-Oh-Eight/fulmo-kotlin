@@ -24,7 +24,7 @@ Then add the dependency to your app module:
 
 ```kotlin
 dependencies {
-    implementation("com.github.Three-Oh-Eight:fulmo-kotlin:0.1.0")
+    implementation("com.github.Three-Oh-Eight:fulmo-kotlin:0.1.1")
 }
 ```
 
@@ -84,9 +84,12 @@ stripped: `rides/{rideId}` becomes `/rides/detail`.
   {release}; Phone|Tablet)`.
 - Flush every 30 s in the foreground, at 20 queued events and on the move to the background
   (lifecycle observer plus an expedited WorkManager job). One request in flight.
-- Responses per contract 7.2: 2xx delete, 401 one retry with a new token, 404 drop and pause one
-  hour, 429 `Retry-After` plus up to 10 % jitter, 5xx and transport errors exponential backoff
-  with full jitter (base 2 s, cap 5 min), other 4xx drop.
+- Responses per contract 7.2: 2xx delete, 404 drop and pause one hour, 429 `Retry-After` plus up
+  to 10 % jitter, 5xx and transport errors exponential backoff with full jitter (base 2 s, cap 5
+  min), other 4xx drop. On 401 or 403 the token provider is asked again: a different token gets
+  one immediate retry; the same token (or a second rejection) keeps the batch and backs off with
+  the same exponential backoff, so a rejected token is never re-sent on every flush. Any 2xx
+  resets the backoff.
 - Never: advertising id, Android ID, IP, account data. The token is fetched per attempt and never
   stored. Logs carry batch ids and counts only.
 

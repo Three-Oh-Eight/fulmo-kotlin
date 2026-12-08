@@ -244,7 +244,12 @@ internal class FulmoEngine(
             if (config.requiresToken && token == null) return FlushResult.NoToken
             val result =
                 when (val sent = sendWithReauth(batch, token)) {
-                    Sent.Unauthorized -> return FlushResult.Unauthorized
+                    // Keep the batch and back off like a transient failure; retrying the same
+                    // rejected token on every flush would hammer the endpoint.
+                    Sent.Unauthorized -> {
+                        scheduleRetry(now, nextBackoffMs())
+                        return FlushResult.Unauthorized
+                    }
                     // Consent changed while the token was fetched: reseal from the current queue.
                     Sent.Superseded -> continue
                     is Sent.Done -> sent.result
@@ -284,7 +289,10 @@ internal class FulmoEngine(
             }
         }
 
-    /** Contract 8.3: on 401 ask the provider once more and retry once if the token changed. */
+    /**
+     * Contract 8.3: on 401 or 403 ask the provider once more and retry once if the token changed. A
+     * still rejected batch is [Sent.Unauthorized], which backs off and keeps the batch.
+     */
     private suspend fun sendWithReauth(batch: SealedBatch, token: String?): Sent {
         if (!isStillSealed(batch)) return Sent.Superseded
         val first = send(batch, token)
@@ -472,10 +480,11 @@ internal class FulmoEngine(
     }
 
     private fun HttpResult.isUnauthorized(): Boolean =
-        this is HttpResult.Response && code == HTTP_UNAUTHORIZED
+        this is HttpResult.Response && (code == HTTP_UNAUTHORIZED || code == HTTP_FORBIDDEN)
 
     private companion object {
         const val HTTP_UNAUTHORIZED = 401
+        const val HTTP_FORBIDDEN = 403
         const val HTTP_NOT_FOUND = 404
         const val HTTP_TOO_MANY_REQUESTS = 429
         const val MAX_SHIFT = 20

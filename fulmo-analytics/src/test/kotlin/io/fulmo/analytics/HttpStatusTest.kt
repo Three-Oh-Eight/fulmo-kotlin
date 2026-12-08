@@ -94,7 +94,23 @@ class HttpStatusTest {
     }
 
     @Test
-    fun unauthorizedWithTheSameTokenKeepsTheBatch() = runTest {
+    fun forbiddenRetriesOnceWithANewToken() = runTest {
+        server.enqueue(MockResponse(code = 403))
+        server.enqueue(MockResponse(code = 202, body = ACCEPTED))
+        val h = harness()
+        h.tokenQueue.addAll(listOf("old", "new"))
+        h.engine.screen("/")
+
+        assertEquals(FlushResult.Drained, h.engine.flush(FlushTrigger.Manual))
+        assertEquals("Bearer old", server.takeRequest().headers["Authorization"])
+        assertEquals("Bearer new", server.takeRequest().headers["Authorization"])
+        assertEquals(0, h.engine.snapshot().size)
+        assertEquals(0L, h.engine.backoffUntilMillis)
+    }
+
+    @Test
+    fun unauthorizedWithTheSameTokenKeepsTheBatchAndBacksOff() = runTest {
+        server.enqueue(MockResponse(code = 401))
         server.enqueue(MockResponse(code = 401))
         val h = harness()
         h.engine.screen("/")
@@ -102,6 +118,52 @@ class HttpStatusTest {
         assertEquals(FlushResult.Unauthorized, h.engine.flush(FlushTrigger.Manual))
         assertEquals(1, server.requestCount)
         assertEquals(1, h.engine.snapshot().size)
+        // Same exponential backoff as transient failures: half of 2 s at the fake random's 0.5.
+        assertEquals(h.clock.now + 1_000, h.engine.backoffUntilMillis)
+
+        // The next timer or manual flush waits instead of re-sending the rejected token.
+        assertEquals(FlushResult.BackingOff, h.engine.flush(FlushTrigger.Timer))
+        assertEquals(FlushResult.BackingOff, h.engine.flush(FlushTrigger.Manual))
+        assertEquals(1, server.requestCount)
+
+        h.clock.now += 1_000
+        assertEquals(FlushResult.Unauthorized, h.engine.flush(FlushTrigger.Timer))
+        assertEquals(2, server.requestCount)
+        assertEquals(h.clock.now + 2_000, h.engine.backoffUntilMillis)
+        assertEquals(1, h.engine.snapshot().size)
+    }
+
+    @Test
+    fun forbiddenWithTheSameTokenKeepsTheBatchAndBacksOff() = runTest {
+        server.enqueue(MockResponse(code = 403))
+        val h = harness()
+        h.engine.screen("/")
+
+        assertEquals(FlushResult.Unauthorized, h.engine.flush(FlushTrigger.Manual))
+        assertEquals(1, h.engine.snapshot().size)
+        assertEquals(h.clock.now + 1_000, h.engine.backoffUntilMillis)
+        assertEquals(FlushResult.BackingOff, h.engine.flush(FlushTrigger.Timer))
+        assertEquals(1, server.requestCount)
+    }
+
+    @Test
+    fun backoffAfterUnauthorizedResetsOnSuccess() = runTest {
+        server.enqueue(MockResponse(code = 401))
+        server.enqueue(MockResponse(code = 202, body = ACCEPTED))
+        server.enqueue(MockResponse(code = 503))
+        val h = harness()
+        h.engine.screen("/")
+
+        assertEquals(FlushResult.Unauthorized, h.engine.flush(FlushTrigger.Manual))
+        h.clock.now += 1_000
+        assertEquals(FlushResult.Drained, h.engine.flush(FlushTrigger.Timer))
+        assertEquals(0L, h.engine.backoffUntilMillis)
+        assertEquals(0, h.engine.snapshot().size)
+
+        // The attempt counter restarted: the next failure waits the first step again.
+        h.engine.screen("/")
+        assertEquals(FlushResult.Retrying, h.engine.flush(FlushTrigger.Manual))
+        assertEquals(h.clock.now + 1_000, h.engine.backoffUntilMillis)
     }
 
     @Test
