@@ -1,0 +1,8 @@
+{
+  "sent_at": 1796040002000,
+  "app": {"platform": "ios", "name": "Dialed", "version": "2.3.0", "build": "412", "os": "iOS 26.1", "device": "mobile"},
+  "consent": {"v": 3, "a": 1},
+  "events": [
+    {"type": "event", "ts": 1796039991000, "path": "/rides", "title": "Rides", "evt": {"name": "ride_saved"}, "sid": "0b7e3c1a-5d2f-4e8a-9b6c-1f2e3d4c5b6a", "tid": "a3f09c41d27e6b85"}
+  ]
+}

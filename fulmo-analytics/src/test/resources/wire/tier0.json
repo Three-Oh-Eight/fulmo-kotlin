@@ -1,0 +1,15 @@
+{
+  "body" : "{\"sent_at\":1796040002000,\"app\":{\"platform\":\"android\",\"name\":\"Dialed\",\"version\":\"2.3.0\",\"build\":\"412\",\"os\":\"Android 16\",\"device\":\"mobile\"},\"events\":[{\"type\":\"page_view\",\"ts\":1796040000000,\"path\":\"/garage\"}]}",
+  "body_encoding" : "utf8",
+  "headers" : {
+    "Accept" : "application/json",
+    "Authorization" : "Bearer token-a",
+    "Content-Type" : "application/json",
+    "User-Agent" : "Dialed/2.3.0 (Android 16; Phone)",
+    "X-Fulmo-Batch-Id" : "359d41ba-f78a-4e0d-a1bb-e7ae28c0450c"
+  },
+  "method" : "POST",
+  "name" : "tier0",
+  "path" : "/fulmo/app",
+  "sent_at" : 1796040002000
+}

@@ -1,0 +1,17 @@
+{
+  "endpoint": "/e",
+  "s": "dialed.at",
+  "tier": 0,
+  "type": "load",
+  "ts": 1796039989000,
+  "path": "/rides/detail",
+  "received_at": "2026-11-30T12:00:00.000Z",
+  "country": "NL",
+  "region": null,
+  "consent_flags": {"v": 3, "a": 0, "sd": 0, "om": 0, "dl": 0, "utm": 0, "mk": 0, "rec": 0},
+  "platform": "ios",
+  "app_version": "2.3.0",
+  "app_build": "412",
+  "ip": "203.0.113.7",
+  "ua": "Dialed/2.3.0 (iOS 26.1; iPhone)"
+}

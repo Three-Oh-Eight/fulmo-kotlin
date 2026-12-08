@@ -1,0 +1,39 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://fulmo.io/schemas/app-ingest/v1/response-accepted.schema.json",
+  "title": "App ingest 202 Accepted body",
+  "description": "Contract: fulmo/docs/app-ingest.md v1, sections 7.1 and 7.3. 202 always means: delete the batch.",
+  "$comment": "Not expressible here: accepted + discarded + rejected_count equals the number of events in the batch; rejected lists the first (at most 50) failures in ascending i, and rejected_count >= the length of rejected; i is below the number of events.",
+  "type": "object",
+  "required": ["accepted", "discarded", "rejected", "rejected_count"],
+  "properties": {
+    "accepted": { "type": "integer", "minimum": 0 },
+    "discarded": { "type": "integer", "minimum": 0 },
+    "rejected": {
+      "type": "array",
+      "maxItems": 50,
+      "items": {
+        "type": "object",
+        "required": ["i", "reason"],
+        "properties": {
+          "i": { "type": "integer", "minimum": 0 },
+          "reason": {
+            "$comment": "Closed for version 1; an SDK meeting an unknown reason treats it as a rejection.",
+            "enum": [
+              "not_an_object",
+              "invalid_type",
+              "ts_out_of_range",
+              "invalid_path",
+              "invalid_title",
+              "invalid_evt",
+              "missing_sid",
+              "invalid_tid",
+              "category_denied"
+            ]
+          }
+        }
+      }
+    },
+    "rejected_count": { "type": "integer", "minimum": 0 }
+  }
+}

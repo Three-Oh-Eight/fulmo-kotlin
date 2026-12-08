@@ -1,0 +1,35 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://fulmo.io/schemas/app-ingest/v1/headers.schema.json",
+  "title": "App ingest request headers (POST {backend}/fulmo/app)",
+  "description": "The request headers as a JSON object, one string per header. Contract: fulmo/docs/app-ingest.md v1, section 1.",
+  "$comment": "HTTP header names are case-insensitive; a validator must normalise names to the spelling used here first. Not expressible here: whether Authorization is needed (the host app's middleware decides), that X-Fulmo-Batch-Id stays stable across retries of one batch, that the User-Agent is identical for every install of one app version on one OS version and device class, and that its product token equals app.name and its version app.version. The backend itself only cuts the User-Agent at 512 characters; the pattern below is the SDK's obligation.",
+  "type": "object",
+  "required": ["Content-Type", "User-Agent", "X-Fulmo-Batch-Id"],
+  "properties": {
+    "Content-Type": {
+      "type": "string",
+      "pattern": "^application/json( *; *charset=([Uu][Tt][Ff]-8|\"[Uu][Tt][Ff]-8\"))?$"
+    },
+    "Content-Encoding": {
+      "$comment": "Absent, identity or gzip (one RFC 1952 stream); anything else is 415 unsupported_encoding.",
+      "enum": ["identity", "gzip"]
+    },
+    "Authorization": {
+      "type": "string",
+      "pattern": "^Bearer [^ ]+$"
+    },
+    "User-Agent": {
+      "description": "{AppName}/{appVersion} ({osName} {osVersion}; {deviceClass}), ASCII, at most 128 characters.",
+      "type": "string",
+      "maxLength": 128,
+      "pattern": "^[A-Za-z0-9._-]{1,64}/[0-9A-Za-z.+_-]{1,32} \\((iOS [0-9]{1,3}(\\.[0-9]{1,3}){0,2}; iPhone|iPadOS [0-9]{1,3}(\\.[0-9]{1,3}){0,2}; iPad|Android [0-9]{1,3}(\\.[0-9]{1,3}){0,2}; (Phone|Tablet))\\)$"
+    },
+    "X-Fulmo-Batch-Id": {
+      "description": "Lowercase UUID v4, created when the batch is sealed.",
+      "type": "string",
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+    },
+    "Accept": { "const": "application/json" }
+  }
+}

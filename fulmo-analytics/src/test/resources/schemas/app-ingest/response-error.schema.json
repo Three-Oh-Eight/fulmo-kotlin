@@ -1,0 +1,36 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://fulmo.io/schemas/app-ingest/v1/response-error.schema.json",
+  "title": "App ingest error body",
+  "description": "Error bodies of the app ingest route. Contract: fulmo/docs/app-ingest.md v1, section 7.2. The SDK branches on the status code and error, never on message.",
+  "$comment": "Not expressible here: the status code that goes with each error (400 malformed_body, invalid_gzip, invalid_batch_id; 413 body_too_large, too_many_events; 415 unsupported_media_type, unsupported_encoding; 422 invalid_app, empty_batch; 503 unavailable). Responses of the host app's own middleware (401, 403, 429) and a 404 or a global 413 with an empty body are outside this schema.",
+  "type": "object",
+  "required": ["error", "message"],
+  "properties": {
+    "error": {
+      "enum": [
+        "malformed_body",
+        "invalid_gzip",
+        "invalid_batch_id",
+        "body_too_large",
+        "too_many_events",
+        "unsupported_media_type",
+        "unsupported_encoding",
+        "invalid_app",
+        "empty_batch",
+        "unavailable"
+      ]
+    },
+    "message": { "type": "string" },
+    "field": {
+      "description": "The first invalid app field, or app when the object is missing.",
+      "enum": ["app", "platform", "name", "version", "build", "os", "device"]
+    }
+  },
+  "if": {
+    "required": ["error"],
+    "properties": { "error": { "const": "invalid_app" } }
+  },
+  "then": { "required": ["field"] },
+  "else": { "properties": { "field": false } }
+}

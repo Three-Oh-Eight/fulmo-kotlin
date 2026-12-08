@@ -1,0 +1,31 @@
+# Baseline detekt configuration for fulmo-kotlin, on top of the bundled defaults (same base as
+# the Dialed Android app). Extend here rather than suppressing findings inline.
+
+style:
+  MagicNumber:
+    active: false
+  ForbiddenComment:
+    active: false
+  ReturnCount:
+    active: false # the flush loop returns one FlushResult per exit reason
+  ThrowsCount:
+    active: false
+
+complexity:
+  LongParameterList:
+    active: true
+    allowedFunctionParameters: 8
+    allowedConstructorParameters: 10
+  TooManyFunctions:
+    active: false
+  LongMethod:
+    active: true
+    excludes: ["**/test/**"]
+
+naming:
+  FunctionNaming:
+    active: true
+    excludes: ["**/test/**", "**/androidTest/**"]
+
+comments:
+  active: false

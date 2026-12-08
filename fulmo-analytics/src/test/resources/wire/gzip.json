@@ -1,0 +1,16 @@
+{
+  "body" : "H4sIAAAAAAAA/72Wy27bMBBFf8Xg2rKohx/RLkWC7lqgXRaFQYojh4gkEiSloDD87x3SjirZDroJtDDouSRnzlzYGh2JhdbtmSNFsn3Y0JxSusXPkjCtSXEkumauUqYhBWGtMEoKsiQtawCFJ8lq8HEPxkrVopSushVFhXeyFhjnSYqRsvj18Xx9kWxQEdDL0udoFJc1kNOSlKr1LL5oT4oMCZBpSSymQRzVhEXUYencOWxew2KgxBVzQI8ZsNivI3F/tM8fFCzo1aFDGjrUzL3giZj4e6HupS9sfa80tLihjdLWb5XK9+NMByesY6VvDhLOYcsgSncljfI1LSOWZ2VEd3mVc85TXiW+dDicrR9EnnBWbXesAiqw5QFSswPsewlvN6DrMaiRAmxI6Gp/7cclnosmoTc0sQDHZH0FtRjU2dBujYobpq+5ztJcUOnErwMzeHBE9PVdmI1nYhKXr2iSBdeNbfqC6uJdnAssox+AxSCkG9E9Yzg/3cQ2CyY8uv5B/RyUuYhyeocobs8HL1Tf4G1h5ye78so52R7sxKxBmotpTe8xxawsVdeOf12PgzIb2sQu1XLFjEC62DrQUTpi+z7sfT7e3Rm5of9Dmw7N8K/c2xdmwivBMDjx5QGHNI5oZrxsJSk26Wr9aVP09+kvSuUOsMQIAAA=",
+  "body_encoding" : "base64",
+  "headers" : {
+    "Accept" : "application/json",
+    "Authorization" : "Bearer token-a",
+    "Content-Encoding" : "gzip",
+    "Content-Type" : "application/json",
+    "User-Agent" : "Dialed/2.3.0 (Android 16; Phone)",
+    "X-Fulmo-Batch-Id" : "839dee46-6d85-4cb5-be6a-61aa9a0c6117"
+  },
+  "method" : "POST",
+  "name" : "gzip",
+  "path" : "/fulmo/app",
+  "sent_at" : 1796040007000
+}

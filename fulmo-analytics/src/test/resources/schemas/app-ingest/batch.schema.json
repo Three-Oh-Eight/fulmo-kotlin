@@ -1,0 +1,188 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://fulmo.io/schemas/app-ingest/v1/batch.schema.json",
+  "title": "App ingest batch (POST {backend}/fulmo/app)",
+  "description": "The request body an app SDK sends to the customer backend. Contract: fulmo/docs/app-ingest.md v1, sections 2, 4, 5 and 6.",
+  "$comment": "Not expressible here, enforced by the backend: the skew window (ts + (now - sent_at) within 1 hour past and 5 minutes future, sent_at more than 7 days off ignored, section 2.4); the tier, which the backend resolves from consent, geo and site config (section 6.1), so sid/tid below follow the app's claim (consent.a), not the resolved tier; that title and path name a template, never a record (section 4 'in spirit'); body size caps (max_body_bytes) and the fact that max_events is configurable (50 is the default). Backend leniency the schema does not mirror: unknown keys are ignored, an invalid consent object means 'no choice', an invalid lang or tz is dropped, excess or bad props are cut or skipped. This schema describes what a conforming SDK sends, so it is stricter than what the backend tolerates.",
+  "type": "object",
+  "required": ["sent_at", "app", "events"],
+  "properties": {
+    "sent_at": {
+      "description": "Device clock, Unix milliseconds, set fresh on every attempt.",
+      "type": "integer",
+      "minimum": 0
+    },
+    "app": { "$ref": "#/$defs/app" },
+    "consent": { "$ref": "#/$defs/consent" },
+    "events": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 50,
+      "items": { "$ref": "#/$defs/event" }
+    }
+  },
+  "if": {
+    "required": ["consent"],
+    "properties": {
+      "consent": {
+        "required": ["a"],
+        "properties": { "a": { "const": 1 } }
+      }
+    }
+  },
+  "then": {
+    "$comment": "Analytics granted in the app (section 6.3): every event carries sid and tid.",
+    "properties": {
+      "events": { "items": { "required": ["sid", "tid"] } }
+    }
+  },
+  "else": {
+    "$comment": "No choice or analytics refused (section 6.2): the SDK stores no sid or tid, so no event carries them.",
+    "properties": {
+      "events": {
+        "items": {
+          "properties": { "sid": false, "tid": false }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "app": {
+      "type": "object",
+      "required": ["platform", "name", "version", "build", "os", "device"],
+      "properties": {
+        "platform": { "enum": ["ios", "android"] },
+        "name": { "type": "string", "pattern": "^[A-Za-z0-9._-]{1,64}$" },
+        "version": { "type": "string", "pattern": "^[0-9A-Za-z.+_-]{1,32}$" },
+        "build": { "type": "string", "pattern": "^[0-9A-Za-z._-]{1,32}$" },
+        "os": {
+          "type": "string",
+          "maxLength": 64,
+          "pattern": "^(iOS|iPadOS|Android) [0-9]{1,3}(\\.[0-9]{1,3}){0,2}$"
+        },
+        "device": { "enum": ["mobile", "tablet"] },
+        "lang": {
+          "$comment": "Validated and dropped by the backend in v1; invalid is dropped silently, never a 422.",
+          "type": "string",
+          "pattern": "^[a-z]{2,3}(-[A-Z]{2})?$"
+        },
+        "tz": {
+          "$comment": "Validated and dropped by the backend in v1; invalid is dropped silently, never a 422.",
+          "type": "string",
+          "pattern": "^[A-Za-z_+-]{1,32}(/[A-Za-z0-9_+-]{1,32}){0,2}$"
+        }
+      }
+    },
+    "consent": {
+      "description": "The app's consent claim (section 2.3), never the tier. Missing flags count as 0, a missing v as 3.",
+      "type": "object",
+      "properties": {
+        "v": { "type": "integer", "minimum": 1 },
+        "a": { "enum": [0, 1] },
+        "utm": { "$comment": "Apps have no campaign data in v1.", "const": 0 },
+        "sd": { "$comment": "Web-only category.", "const": 0 },
+        "om": { "$comment": "Web-only category.", "const": 0 },
+        "dl": { "$comment": "Web-only category.", "const": 0 },
+        "mk": { "const": 0 },
+        "rec": { "$comment": "No heatmaps or replay from apps.", "const": 0 }
+      }
+    },
+    "path": {
+      "description": "A screen template path (section 4).",
+      "type": "string",
+      "maxLength": 256,
+      "allOf": [
+        {
+          "$comment": "Rule 1: lowercase, 1 to 8 segments, each starting with a letter, or the bare root.",
+          "pattern": "^/$|^(/[a-z][a-z0-9_-]{0,47}){1,8}$"
+        },
+        {
+          "$comment": "Rule 2: no segment may look like an identifier (^[a-f0-9_-]{8,}$ per segment).",
+          "not": { "pattern": "(^|/)[a-f0-9_-]{8,}(/|$)" }
+        }
+      ]
+    },
+    "sid": {
+      "description": "Session id, lowercase UUID v4 (section 6.3).",
+      "type": "string",
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+    },
+    "tid": {
+      "description": "Install id, 16 lowercase hex characters (section 6.3).",
+      "type": "string",
+      "pattern": "^[0-9a-f]{16}$"
+    },
+    "title": {
+      "description": "Static screen name, no control characters.",
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128,
+      "pattern": "^\\P{Cc}+$"
+    },
+    "evt": {
+      "type": "object",
+      "required": ["name"],
+      "properties": {
+        "name": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_.-]{1,255}$",
+          "not": {
+            "$comment": "track.js's own category events, rejected category_denied.",
+            "enum": ["outbound_click", "download_click", "scroll_depth"]
+          }
+        },
+        "props": {
+          "type": "object",
+          "maxProperties": 20,
+          "propertyNames": { "pattern": "^[A-Za-z0-9_.-]{1,100}$" },
+          "additionalProperties": {
+            "anyOf": [
+              { "type": "string", "maxLength": 1000 },
+              { "type": "number" },
+              { "type": "boolean" }
+            ]
+          }
+        }
+      },
+      "if": {
+        "required": ["name"],
+        "properties": { "name": { "const": "app_open" } }
+      },
+      "then": {
+        "$comment": "app_open props are limited to cold (section 5).",
+        "properties": {
+          "props": {
+            "properties": { "cold": { "type": "boolean" } },
+            "additionalProperties": false
+          }
+        }
+      }
+    },
+    "event": {
+      "type": "object",
+      "required": ["type", "ts", "path"],
+      "properties": {
+        "type": { "enum": ["page_view", "event"] },
+        "ts": {
+          "description": "Device clock, Unix milliseconds.",
+          "type": "integer",
+          "minimum": 0
+        },
+        "path": { "$ref": "#/$defs/path" },
+        "title": { "$ref": "#/$defs/title" },
+        "evt": { "$ref": "#/$defs/evt" },
+        "sid": { "$ref": "#/$defs/sid" },
+        "tid": { "$ref": "#/$defs/tid" }
+      },
+      "if": {
+        "required": ["type"],
+        "properties": { "type": { "const": "event" } }
+      },
+      "then": {
+        "$comment": "evt is required on an event; title is page_view only (invalid_title).",
+        "required": ["evt"],
+        "properties": { "title": false }
+      }
+    }
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "body" : "{\"sent_at\":1796040003000,\"app\":{\"platform\":\"android\",\"name\":\"Dialed\",\"version\":\"2.3.0\",\"build\":\"412\",\"os\":\"Android 16\",\"device\":\"mobile\"},\"consent\":{\"v\":3,\"a\":1,\"sd\":0,\"om\":0,\"dl\":0,\"utm\":0,\"mk\":0,\"rec\":0},\"events\":[{\"type\":\"event\",\"ts\":1796040000000,\"path\":\"/\",\"evt\":{\"name\":\"app_open\",\"props\":{\"cold\":true}},\"sid\":\"e1bbe7ae-28c0-450c-a43c-084f4bbb2bf1\",\"tid\":\"359d41baf78afe0d\"},{\"type\":\"page_view\",\"ts\":1796040001000,\"path\":\"/rides/detail\",\"title\":\"Ride detail\",\"sid\":\"e1bbe7ae-28c0-450c-a43c-084f4bbb2bf1\",\"tid\":\"359d41baf78afe0d\"},{\"type\":\"event\",\"ts\":1796040002000,\"path\":\"/rides/detail\",\"evt\":{\"name\":\"ride_saved\",\"props\":{\"count\":2,\"ok\":true}},\"sid\":\"e1bbe7ae-28c0-450c-a43c-084f4bbb2bf1\",\"tid\":\"359d41baf78afe0d\"}]}",
+  "body_encoding" : "utf8",
+  "headers" : {
+    "Accept" : "application/json",
+    "Authorization" : "Bearer token-a",
+    "Content-Type" : "application/json",
+    "User-Agent" : "Dialed/2.3.0 (Android 16; Phone)",
+    "X-Fulmo-Batch-Id" : "839dee46-6d85-4cb5-be6a-61aa9a0c6117"
+  },
+  "method" : "POST",
+  "name" : "tier1",
+  "path" : "/fulmo/app",
+  "sent_at" : 1796040003000
+}
